@@ -25,6 +25,10 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/pengeluaran_app"
 import topbar from "../vendor/topbar"
 
+import {Chart, registerables} from "chart.js"
+Chart.register(...registerables)
+window.Chart = Chart
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,

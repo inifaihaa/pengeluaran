@@ -17,7 +17,7 @@ defmodule PengeluaranAppWeb.Router do
   scope "/", PengeluaranAppWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", DashboardLive, :index
 
     resources "/categories", CategoryController
     resources "/transactions", TransactionController

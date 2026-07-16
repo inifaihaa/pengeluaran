@@ -1,8 +1,8 @@
 defmodule PengeluaranAppWeb.PageControllerTest do
   use PengeluaranAppWeb.ConnCase
 
-  test "GET / redirects to transactions", %{conn: conn} do
+  test "GET / renders dashboard", %{conn: conn} do
     conn = get(conn, ~p"/")
-    assert redirected_to(conn) == ~p"/transactions"
+    assert html_response(conn, 200) =~ "Dashboard"
   end
 end

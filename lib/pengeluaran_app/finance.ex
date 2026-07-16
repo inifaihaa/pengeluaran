@@ -196,4 +196,66 @@ defmodule PengeluaranApp.Finance do
   def change_transaction(%Transaction{} = transaction, attrs \\ %{}) do
     Transaction.changeset(transaction, attrs)
   end
+
+  @doc """
+  Returns dashboard summary: total income, total expense, and balance.
+  """
+  def get_summary do
+    income =
+      Repo.one(
+        from t in Transaction,
+          where: t.type == "income",
+          select: fragment("COALESCE(?, 0)", sum(t.amount))
+      )
+
+    expense =
+      Repo.one(
+        from t in Transaction,
+          where: t.type == "expense",
+          select: fragment("COALESCE(?, 0)", sum(t.amount))
+      )
+
+    %{income: income, expense: expense, balance: income - expense}
+  end
+
+  @doc """
+  Returns expenses grouped by category for the pie chart.
+  """
+  def get_expenses_by_category do
+    Repo.all(
+      from t in Transaction,
+        join: c in assoc(t, :category),
+        where: t.type == "expense",
+        group_by: c.id,
+        select: %{category_name: c.name, total: fragment("COALESCE(?, 0)", sum(t.amount))}
+    )
+  end
+
+  @doc """
+  Returns monthly income and expense totals for the bar chart.
+  """
+  def get_monthly_summary do
+    Repo.all(
+      from t in Transaction,
+        group_by: fragment("to_char(?, 'YYYY-MM')", t.date),
+        order_by: fragment("to_char(?, 'YYYY-MM')", t.date),
+        select: %{
+          month: fragment("to_char(?, 'YYYY-MM')", t.date),
+          income:
+            fragment(
+              "COALESCE(sum(?) FILTER (WHERE ? = ?), 0)",
+              t.amount,
+              t.type,
+              "income"
+            ),
+          expense:
+            fragment(
+              "COALESCE(sum(?) FILTER (WHERE ? = ?), 0)",
+              t.amount,
+              t.type,
+              "expense"
+            )
+        }
+    )
+  end
 end

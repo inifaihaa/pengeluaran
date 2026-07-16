@@ -1,0 +1,13 @@
+<Layouts.app flash={@flash}>
+  <.header>
+    Edit Transaction {@transaction.id}
+    <:subtitle>Use this form to manage transaction records in your database.</:subtitle>
+  </.header>
+
+  <.transaction_form
+    changeset={@changeset}
+    categories={@categories}
+    action={~p"/transactions/#{@transaction}"}
+    return_to={~p"/transactions"}
+  />
+</Layouts.app>
